@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+# お店から届く形のまま置く（A店風はUTF-8、B店風はShift_JIS・CRLF）
+sample/*.csv binary

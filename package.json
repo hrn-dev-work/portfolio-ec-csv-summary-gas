@@ -1,0 +1,21 @@
+{
+  "name": "portfolio-ec-csv-summary-gas",
+  "private": true,
+  "description": "形の違う2つのお店のCSV（UTF-8とShift_JIS）を統一形式にそろえ、月別売上・商品ランキング・在庫アラートを作る（GAS・架空データ）",
+  "scripts": {
+    "test": "node test/run.js",
+    "sample": "node tools/generate-sample.js",
+    "push": "clasp push",
+    "lint": "eslint",
+    "format": "prettier --write \"src/**/*.{gs,json}\" \"test/**/*.js\" \"tools/**/*.js\" eslint.config.js",
+    "format:check": "prettier --check \"src/**/*.{gs,json}\" \"test/**/*.js\" \"tools/**/*.js\" eslint.config.js"
+  },
+  "author": "HRN",
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3"
+  }
+}
