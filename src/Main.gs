@@ -15,6 +15,15 @@ var SHEET = {
 var FOLDER_NAME = 'EC集計_取り込み（架空）';
 var HEADER_COLOR = '#e8eaed';
 var ALERT_COLOR = '#f4c7c3';
+// 列の幅（ピクセル）。autoResizeColumns は日本語の幅を狭く見積もるので、決めた幅にする
+var COLUMN_WIDTHS = {
+  設定: [170, 300, 380],
+  商品マスタ: [90, 220, 120, 60],
+  統一形式: [60, 90, 90, 70, 90, 220, 50, 120, 200],
+  集計: [80, 90, 90, 90, 30, 50, 90, 220, 50, 120, 30, 90, 220, 50],
+  要確認: [200, 50, 300, 420],
+  実行ログ: [140, 70, 80, 110, 60, 70, 100],
+};
 
 function onOpen() {
   SpreadsheetApp.getUi()
@@ -176,6 +185,7 @@ function writeUnified_(ss, records) {
   sheet.getRange(1, 1, rows.length, UNIFIED_HEADER.length).setValues(rows);
   sheet.getRange(2, 8, Math.max(rows.length - 1, 1), 1).setNumberFormat('#,##0');
   styleHeader_(sheet, UNIFIED_HEADER.length);
+  setColumnWidths_(sheet);
 }
 
 function writeSummary_(ss, records, master, settings) {
@@ -220,7 +230,7 @@ function writeSummary_(ss, records, master, settings) {
       .build();
     sheet.insertChart(chart);
   }
-  sheet.autoResizeColumns(1, 14);
+  setColumnWidths_(sheet);
 }
 
 function writeBlock_(sheet, row, column, title, rows) {
@@ -244,11 +254,13 @@ function writeErrors_(ss, errors) {
   var rows = [['ファイル', '行', '理由', '元の行']].concat(buildErrorRows(errors));
   sheet.getRange(1, 1, rows.length, 4).setNumberFormat('@').setValues(rows);
   styleHeader_(sheet, 4);
+  setColumnWidths_(sheet);
 }
 
 // 「商品マスタ」の在庫の列で、基準以下を赤くする（条件付き書式なので在庫を直すと色も変わる）
 function highlightLowStock_(ss, threshold) {
   var sheet = ss.getSheetByName(SHEET.master);
+  setColumnWidths_(sheet);
   var range = sheet.getRange('D2:D');
   var rule = SpreadsheetApp.newConditionalFormatRule()
     .whenNumberLessThanOrEqualTo(threshold)
@@ -271,6 +283,7 @@ function appendLog_(ss, row) {
       'かかった秒数',
     ]);
     styleHeader_(sheet, 7);
+    setColumnWidths_(sheet);
   }
   sheet.appendRow(row);
 }
@@ -285,12 +298,18 @@ function fillSheet_(sheet, rows) {
   sheet.clear();
   sheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
   styleHeader_(sheet, rows[0].length);
-  sheet.autoResizeColumns(1, rows[0].length);
+  setColumnWidths_(sheet);
 }
 
 function styleHeader_(sheet, columnCount) {
   sheet.getRange(1, 1, 1, columnCount).setFontWeight('bold').setBackground(HEADER_COLOR);
   sheet.setFrozenRows(1);
+}
+
+function setColumnWidths_(sheet) {
+  (COLUMN_WIDTHS[sheet.getName()] || []).forEach(function (width, index) {
+    sheet.setColumnWidth(index + 1, width);
+  });
 }
 
 function getOrCreateSheet_(ss, name) {
